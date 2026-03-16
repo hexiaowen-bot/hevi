@@ -1,0 +1,130 @@
+# HEVI Configuration Template
+# Copy this file to hevi.toml and customize for your environment
+
+# ============================================
+# Server Configuration
+# ============================================
+[server]
+# Bind address for the HTTP/gRPC server
+bind = "0.0.0.0:8080"
+
+# Number of worker threads (0 = number of CPU cores)
+workers = 4
+
+# Request timeout in seconds
+timeout = 30
+
+# ============================================
+# Storage Configuration
+# ============================================
+[storage]
+# SQLite database URL
+# For single node: sqlite://data/hevi.db
+# For cluster: sqlite://data/hevi-{node_id}.db
+database_url = "sqlite://data/hevi.db"
+
+# Maximum database connections
+max_connections = 10
+
+# Connection timeout in seconds
+connection_timeout = 5
+
+# ============================================
+# Cluster Configuration
+# ============================================
+[cluster]
+# Enable cluster mode
+enabled = false
+
+# Unique node identifier (required if cluster enabled)
+node_id = "node1"
+
+# Node bind address for cluster communication
+# If not set, uses server.bind
+bind = "0.0.0.0:9090"
+
+# Seed nodes to join (comma-separated)
+# Example: seeds = ["node1:9090", "node2:9090"]
+seeds = []
+
+# Raft heartbeat interval in milliseconds
+heartbeat_interval = 100
+
+# Election timeout in milliseconds (should be 3-5x heartbeat)
+election_timeout = 300
+
+# ============================================
+# Logging Configuration
+# ============================================
+[logging]
+# Log level: trace, debug, info, warn, error
+level = "info"
+
+# Log format: json, pretty
+format = "json"
+
+# Log file path (optional, logs to stdout if not set)
+# file = "logs/hevi.log"
+
+# ============================================
+# Device Management Configuration
+# ============================================
+[device]
+# Device discovery timeout in seconds
+discovery_timeout = 30
+
+# Connection pool size
+connection_pool_size = 100
+
+# Connection idle timeout in seconds
+connection_idle_timeout = 300
+
+# Health check interval in seconds
+health_check_interval = 30
+
+# ============================================
+# Task Scheduler Configuration
+# ============================================
+[task]
+# Maximum concurrent agents
+max_agents = 100
+
+# Default task timeout in seconds
+default_timeout = 600
+
+# Maximum retry attempts
+max_retries = 3
+
+# Retry backoff base in seconds
+retry_backoff = 2
+
+# ============================================
+# Web UI Configuration
+# ============================================
+[web]
+# Enable Web UI
+enabled = true
+
+# Static files path (for development)
+# static_path = "hevi-web/dist"
+
+# WebSocket keepalive interval in seconds
+ws_keepalive = 30
+
+# ============================================
+# Security Configuration
+# ============================================
+[security]
+# JWT secret key (generate with: openssl rand -base64 32)
+# jwt_secret = "your-secret-key-here"
+
+# JWT expiration in hours
+jwt_expiration = 24
+
+# API key for service-to-service communication
+# api_key = "your-api-key-here"
+
+# Enable HTTPS (requires cert and key)
+https_enabled = false
+# cert_path = "certs/server.crt"
+# key_path = "certs/server.key"

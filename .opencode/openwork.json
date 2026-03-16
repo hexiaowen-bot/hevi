@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "workspace": {
+    "name": "hevi",
+    "createdAt": 1773670709221,
+    "preset": "automation"
+  },
+  "authorizedRoots": [
+    "/home/hex/code/hevi"
+  ]
+}

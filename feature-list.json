@@ -1,0 +1,513 @@
+{
+  "project": "hevi",
+  "created": "2025-03-16",
+  "tech_stack": {
+    "language": "rust",
+    "test_framework": "cargo test",
+    "coverage_tool": "tarpaulin",
+    "mutation_tool": "cargo-mutants"
+  },
+  "quality_gates": {
+    "line_coverage_min": 80,
+    "branch_coverage_min": 70,
+    "mutation_score_min": 70
+  },
+  "constraints": [
+    "Core system must use Rust programming language",
+    "Single binary deployment with no external runtime dependencies",
+    "SQLite as default embedded storage",
+    "Web frontend must use Leptos + WASM technology stack",
+    "Cluster communication must use gRPC + Protocol Buffers"
+  ],
+  "assumptions": [
+    "Target devices already have OpenFang firmware v1.0+ installed",
+    "Network latency between devices and server is < 100ms",
+    "Users have basic Linux system administration knowledge",
+    "Server meets minimum resource requirements (2 CPU, 4GB RAM)"
+  ],
+  "required_configs": [
+    {
+      "name": "Server Bind Address",
+      "type": "env",
+      "key": "HEVI_SERVER_BIND",
+      "description": "HTTP/gRPC server bind address",
+      "required_by": [1, 2, 3, 4, 5, 6],
+      "check_hint": "Set in hevi.toml or export HEVI_SERVER_BIND=0.0.0.0:8080"
+    },
+    {
+      "name": "Database URL",
+      "type": "env",
+      "key": "HEVI_STORAGE_DATABASE_URL",
+      "description": "SQLite database connection string",
+      "required_by": [1, 2, 3, 4, 5, 6],
+      "check_hint": "Set in hevi.toml or export HEVI_STORAGE_DATABASE_URL=sqlite://data/hevi.db"
+    },
+    {
+      "name": "JWT Secret",
+      "type": "env",
+      "key": "HEVI_SECURITY_JWT_SECRET",
+      "description": "Secret key for JWT token signing",
+      "required_by": [8, 9, 10],
+      "check_hint": "Generate with: openssl rand -base64 32"
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "category": "core",
+      "title": "Core Types and Errors",
+      "description": "Define shared types, error handling, and domain models used across all crates",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a Rust project setup, when defining DeviceId, TaskId, NodeId types, then they should be strongly typed wrappers around UUID",
+        "Given error scenarios, when using HeviError enum, then it should support thiserror derive and proper error chaining",
+        "Given domain events, when publishing DeviceConnected, TaskCompleted events, then EventBus should deliver to all subscribers"
+      ],
+      "dependencies": [],
+      "ui": false
+    },
+    {
+      "id": 2,
+      "category": "storage",
+      "title": "SQLite Storage Layer",
+      "description": "Implement database connection pool, migrations, and basic CRUD operations",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a SQLite database URL, when connecting with sqlx, then connection pool should be established with configured max connections",
+        "Given database schema changes, when running migrations, then all tables should be created with correct columns and indexes",
+        "Given a Device entity, when inserting and querying, then data should be persisted and retrieved correctly"
+      ],
+      "dependencies": [1],
+      "ui": false
+    },
+    {
+      "id": 3,
+      "category": "core",
+      "title": "Event Bus System",
+      "description": "Implement publish-subscribe event bus for inter-module communication",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given an EventBus instance, when publishing DeviceDiscovered event, then all subscribers should receive the event",
+        "Given multiple subscribers, when one subscriber is slow, then it should not block other subscribers",
+        "Given a subscriber, when unsubscribing, then no further events should be delivered"
+      ],
+      "dependencies": [1],
+      "ui": false
+    },
+    {
+      "id": 4,
+      "category": "device",
+      "title": "Device Discovery",
+      "description": "Implement network scanning to discover OpenFang devices on local network",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a /24 subnet, when scanning with 50 concurrent probes, then discovery should complete within 30 seconds",
+        "Given a responsive device on port 80/22, when probing, then DeviceInfo should be extracted with correct model and firmware",
+        "Given a non-OpenFang device, when validating, then it should be filtered out from results"
+      ],
+      "dependencies": [1, 2],
+      "ui": false
+    },
+    {
+      "id": 5,
+      "category": "device",
+      "title": "Device Connection Management",
+      "description": "Implement SSH and HTTP connection handling with authentication and pooling",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given valid SSH credentials, when connecting to device, then connection should be established with >99% success rate",
+        "Given multiple connection requests, when using connection pool, then connections should be reused up to pool limit",
+        "Given an idle connection, when timeout expires, then connection should be closed and removed from pool"
+      ],
+      "dependencies": [1, 2],
+      "ui": false
+    },
+    {
+      "id": 6,
+      "category": "device",
+      "title": "Device State Management",
+      "description": "Track device online/offline status with health checks and state transitions",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a connected device, when health check succeeds, then status should remain Online with updated last_seen",
+        "Given a device, when 3 consecutive health checks fail, then status should transition to Offline",
+        "Given an Offline device, when health check succeeds, then status should transition back to Online"
+      ],
+      "dependencies": [5],
+      "ui": false
+    },
+    {
+      "id": 7,
+      "category": "device",
+      "title": "Remote Command Execution",
+      "description": "Execute shell commands on devices and return output with timeout handling",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given an Online device, when executing 'uptime' command, then output should be returned within 10 seconds",
+        "Given a long-running command, when timeout expires, then execution should be cancelled and partial output returned",
+        "Given multiple devices, when executing command in parallel, then all results should be collected"
+      ],
+      "dependencies": [6],
+      "ui": false
+    },
+    {
+      "id": 8,
+      "category": "device",
+      "title": "Firmware Upgrade",
+      "description": "Download, verify, and install firmware updates with rollback support",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given a firmware file URL, when downloading, then file should be verified with SHA256 checksum",
+        "Given a valid firmware, when upgrading device, then progress should be reported at 10% intervals",
+        "Given a failed upgrade, when rollback is triggered, then device should revert to previous firmware"
+      ],
+      "dependencies": [7],
+      "ui": false
+    },
+    {
+      "id": 9,
+      "category": "device",
+      "title": "Device Web UI",
+      "description": "Leptos components for device list, details, and operations",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "[devtools] Navigate to /devices → EXPECT: device table with columns Name, IP, Status, Actions; click device row → EXPECT: device details panel with tabs Overview, Tasks, Logs",
+        "[devtools] Click 'Discover Devices' button → EXPECT: discovery progress modal; after completion → EXPECT: new devices appear in table with status indicator",
+        "[devtools] Select device with Online status → click 'Execute Command' → type 'ls /tmp' → click Run → EXPECT: command output displayed in terminal-like view"
+      ],
+      "dependencies": [4, 5, 6],
+      "ui": true,
+      "ui_entry": "/devices"
+    },
+    {
+      "id": 10,
+      "category": "task",
+      "title": "Task Definition and Validation",
+      "description": "Define task structures with operations, dependencies, and validation rules",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a task definition with target devices and operations, when validating, then all device IDs should exist and be online",
+        "Given a task with circular dependencies, when validating, then validation should fail with clear error message",
+        "Given a valid task definition, when creating Task entity, then it should be assigned unique ID and Pending status"
+      ],
+      "dependencies": [1, 2, 6],
+      "ui": false
+    },
+    {
+      "id": 11,
+      "category": "task",
+      "title": "Task Scheduler Engine",
+      "description": "Implement task queue, priority scheduling, and dependency resolution",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given 3 tasks with priorities High/Medium/Low, when queuing, then High priority task should be scheduled first",
+        "Given Task B depending on Task A, when Task A completes, then Task B should automatically start",
+        "Given a running task, when pause is requested, then task should pause after current subtask completes"
+      ],
+      "dependencies": [10],
+      "ui": false
+    },
+    {
+      "id": 12,
+      "category": "task",
+      "title": "Agent Pool and Execution",
+      "description": "Manage agent lifecycle and execute subtasks with concurrency control",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given agent pool size of 100, when submitting 150 subtasks, then only 100 should execute concurrently with remaining queued",
+        "Given a subtask, when agent executes it on device, then result should be captured with success/failure status",
+        "Given a failed subtask, when retry policy allows retry, then subtask should be requeued with exponential backoff"
+      ],
+      "dependencies": [11, 7],
+      "ui": false
+    },
+    {
+      "id": 13,
+      "category": "task",
+      "title": "Task Progress Tracking",
+      "description": "Track and report task execution progress with real-time updates",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given a task with 10 subtasks, when 3 complete, then progress should be 30% with completed subtask list",
+        "Given a running task, when subscribing to progress events, then updates should be received within 1 second of state change",
+        "Given a completed task, when querying history, then full execution log with timestamps should be returned"
+      ],
+      "dependencies": [12],
+      "ui": false
+    },
+    {
+      "id": 14,
+      "category": "task",
+      "title": "Task Web UI",
+      "description": "Leptos components for task creation, monitoring, and management",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "[devtools] Navigate to /tasks → click 'New Task' → fill name, select devices, add operations → click Create → EXPECT: redirect to task detail page with progress bar",
+        "[devtools] On task detail page → EXPECT: real-time progress updates; click 'View Logs' → EXPECT: subtask execution logs with timestamps and outputs",
+        "[devtools] For running task → click 'Cancel' → EXPECT: confirmation dialog; confirm → EXPECT: task status changes to Cancelled, agents stop execution"
+      ],
+      "dependencies": [10, 11, 12, 13],
+      "ui": true,
+      "ui_entry": "/tasks"
+    },
+    {
+      "id": 15,
+      "category": "task",
+      "title": "Task Flow Visualization",
+      "description": "Interactive DAG visualization of task dependencies and execution flow",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "[devtools] Navigate to task with dependencies → click 'Flow View' → EXPECT: DAG graph with nodes colored by status (pending=gray, running=blue, success=green, failed=red)",
+        "[devtools] In flow view → click on running node → EXPECT: side panel shows subtask details, device info, and live logs",
+        "[devtools] Drag canvas → EXPECT: pan view; scroll wheel → EXPECT: zoom in/out with smooth animation"
+      ],
+      "dependencies": [14],
+      "ui": true,
+      "ui_entry": "/tasks/{id}/flow"
+    },
+    {
+      "id": 16,
+      "category": "api",
+      "title": "REST API Foundation",
+      "description": "Axum-based REST API with routing, middleware, and error handling",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given server running, when GET /health, then should return 200 with {status: 'healthy'}",
+        "Given invalid JSON in request body, when POST /api/v1/tasks, then should return 400 with detailed error message",
+        "Given API request, when response is sent, then CORS headers should allow web frontend origin"
+      ],
+      "dependencies": [1],
+      "ui": false
+    },
+    {
+      "id": 17,
+      "category": "api",
+      "title": "Device REST API",
+      "description": "REST endpoints for device CRUD, discovery, and operations",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given authenticated request, when GET /api/v1/devices, then should return paginated device list with status and metadata",
+        "Given valid device ID, when GET /api/v1/devices/{id}, then should return device details including connection info",
+        "Given admin role, when POST /api/v1/devices/{id}/execute with command payload, then should execute and return output"
+      ],
+      "dependencies": [16, 4, 5, 7],
+      "ui": false
+    },
+    {
+      "id": 18,
+      "category": "api",
+      "title": "Task REST API",
+      "description": "REST endpoints for task management and progress streaming",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given valid task definition, when POST /api/v1/tasks, then should create task and return 201 with task ID",
+        "Given running task, when GET /api/v1/tasks/{id}/progress with Accept: text/event-stream, then should receive SSE events",
+        "Given task with failed subtasks, when POST /api/v1/tasks/{id}/retry, then should retry failed subtasks and return updated task"
+      ],
+      "dependencies": [16, 10, 11, 12],
+      "ui": false
+    },
+    {
+      "id": 19,
+      "category": "api",
+      "title": "WebSocket Real-time API",
+      "description": "WebSocket endpoints for live updates and bidirectional communication",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given WebSocket connection to /ws, when subscribing to device events, then should receive DeviceStatusChanged events in real-time",
+        "Given 1000 concurrent WebSocket connections, when broadcasting event, then all clients should receive within 100ms",
+        "Given disconnected client, when event is published, then message should be queued and delivered on reconnect (up to 5 minutes)"
+      ],
+      "dependencies": [16, 3],
+      "ui": false
+    },
+    {
+      "id": 20,
+      "category": "cluster",
+      "title": "Raft Consensus Core",
+      "description": "Implement Raft node with log replication and leader election",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given 3-node cluster, when Leader node fails, then new Leader should be elected within 5 seconds",
+        "Given Leader node, when writing log entry, then entry should be replicated to majority of nodes before acknowledgment",
+        "Given network partition, when partition heals, then nodes should synchronize logs and converge to same state"
+      ],
+      "dependencies": [1, 2],
+      "ui": false
+    },
+    {
+      "id": 21,
+      "category": "cluster",
+      "title": "Cluster Membership Management",
+      "description": "Handle node join, leave, and failure detection",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given running cluster, when new node joins with valid token, then node should be added to membership and receive current state",
+        "Given cluster member, when node gracefully leaves, then data should be migrated and node removed from membership",
+        "Given node failure (no heartbeat for 30s), when failure is detected, then node should be marked offline and partitions reassigned"
+      ],
+      "dependencies": [20],
+      "ui": false
+    },
+    {
+      "id": 22,
+      "category": "cluster",
+      "title": "gRPC Cluster API",
+      "description": "gRPC service for inter-node communication",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given gRPC client, when calling RequestVote, then should return VoteResponse with term and vote granted status",
+        "Given Leader node, when streaming AppendEntries to Follower, then Follower should append entries and return success",
+        "Given large snapshot, when InstallSnapshot is called, then data should be streamed in chunks and applied atomically"
+      ],
+      "dependencies": [20],
+      "ui": false
+    },
+    {
+      "id": 23,
+      "category": "web",
+      "title": "Dashboard Web UI",
+      "description": "Main dashboard with statistics, charts, and system overview",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "[devtools] Navigate to /dashboard → EXPECT: 4 statistic cards showing device count, task count, online rate, success rate",
+        "[devtools] On dashboard → EXPECT: pie chart showing device status distribution; line chart showing task completion trend over 7 days",
+        "[devtools] Click 'View All' on Recent Tasks card → EXPECT: navigate to /tasks with filter pre-applied"
+      ],
+      "dependencies": [9, 14],
+      "ui": true,
+      "ui_entry": "/dashboard"
+    },
+    {
+      "id": 24,
+      "category": "web",
+      "title": "Device Topology Visualization",
+      "description": "Interactive network topology graph showing device connections",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "[devtools] Navigate to /topology → EXPECT: canvas with device nodes positioned by network proximity, lines showing connections",
+        "[devtools] Click on node → EXPECT: node highlighted, side panel shows device details and quick actions",
+        "[devtools] Use zoom controls → EXPECT: smooth zoom; drag canvas → EXPECT: pan view; double-click node → EXPECT: navigate to device detail"
+      ],
+      "dependencies": [9],
+      "ui": true,
+      "ui_entry": "/topology"
+    },
+    {
+      "id": 25,
+      "category": "web",
+      "title": "Log Viewer Web UI",
+      "description": "Real-time log streaming with filtering and search",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "[devtools] Navigate to /logs → EXPECT: dark-themed log viewer with timestamp, level badge, message columns; auto-scroll to bottom",
+        "[devtools] Type 'ERROR' in filter box → EXPECT: only ERROR and above level logs displayed; count shows 'Showing 5 of 1000'",
+        "[devtools] Click on log entry → EXPECT: expanded view with full JSON payload; click 'Copy' → EXPECT: full log line copied to clipboard"
+      ],
+      "dependencies": [9],
+      "ui": true,
+      "ui_entry": "/logs"
+    },
+    {
+      "id": 26,
+      "category": "auth",
+      "title": "Authentication System",
+      "description": "JWT-based authentication with login/logout and token refresh",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "Given valid credentials, when POST /api/v1/auth/login, then should return JWT token with 24h expiration",
+        "Given expired token, when accessing protected endpoint, then should return 401 with token expired message",
+        "Given valid refresh token, when POST /api/v1/auth/refresh, then should return new access token"
+      ],
+      "dependencies": [16],
+      "ui": false
+    },
+    {
+      "id": 27,
+      "category": "auth",
+      "title": "Login Web UI",
+      "description": "Login page with form validation and error handling",
+      "priority": "medium",
+      "status": "failing",
+      "verification_steps": [
+        "[devtools] Navigate to /login → EXPECT: email input, password input, 'Sign In' button, 'Forgot Password' link",
+        "[devtools] Enter invalid credentials → click Sign In → EXPECT: error message 'Invalid username or password' displayed below form",
+        "[devtools] Enter valid credentials → click Sign In → EXPECT: redirect to /dashboard; JWT token stored in localStorage"
+      ],
+      "dependencies": [26],
+      "ui": true,
+      "ui_entry": "/login"
+    },
+    {
+      "id": 28,
+      "category": "cli",
+      "title": "CLI Tool Foundation",
+      "description": "Command-line interface with subcommands and configuration",
+      "priority": "low",
+      "status": "failing",
+      "verification_steps": [
+        "Given hevi-cli installed, when running 'hevi --version', then should display version number",
+        "Given config file, when running 'hevi server --config hevi.toml', then should start server with specified configuration",
+        "Given running server, when running 'hevi device list', then should display table of discovered devices"
+      ],
+      "dependencies": [17],
+      "ui": false
+    },
+    {
+      "id": 29,
+      "category": "nfr",
+      "title": "Performance Requirements",
+      "description": "System meets performance NFRs: 100 concurrent devices, API <200ms, Web <3s",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given 100 concurrent device operations, when executing tasks, then 95% should complete within 30 seconds",
+        "Given API load test with k6, when running 1000 RPS for 5 minutes, then P95 response time should be <200ms",
+        "Given Web UI, when loading dashboard page, then time to interactive should be <3 seconds on standard connection"
+      ],
+      "dependencies": [7, 12, 23],
+      "ui": false
+    },
+    {
+      "id": 30,
+      "category": "nfr",
+      "title": "Reliability Requirements",
+      "description": "System meets reliability NFRs: 99.9% availability, <30s recovery",
+      "priority": "high",
+      "status": "failing",
+      "verification_steps": [
+        "Given 30-day uptime test, when measuring availability, then system should be available 99.9% of time",
+        "Given Leader node failure in 3-node cluster, when measuring failover, then new Leader should be elected within 30 seconds",
+        "Given sudden power loss, when system restarts, then all persistent data should be intact and consistent"
+      ],
+      "dependencies": [20, 21],
+      "ui": false
+    }
+  ]
+}
