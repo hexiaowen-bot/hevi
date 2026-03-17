@@ -509,7 +509,9 @@
       "title": "Performance Requirements",
       "description": "System meets performance NFRs: 100 concurrent devices, API <200ms, Web <3s",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-29-performance-requirements.md",
+      "st_case_count": 3,
       "verification_steps": [
         "Given 100 concurrent device operations, when executing tasks, then 95% should complete within 30 seconds",
         "Given API load test with k6, when running 1000 RPS for 5 minutes, then P95 response time should be <200ms",
