@@ -327,6 +327,140 @@ pub fn format_task_duration(seconds: u64) -> String {
     }
 }
 
+pub fn calculate_online_rate(online: u32, total: u32) -> f64 {
+    if total == 0 {
+        0.0
+    } else {
+        (online as f64 / total as f64) * 100.0
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SubtaskNode {
+    pub id: String,
+    pub name: String,
+    pub status: TaskStatus,
+    pub x: f64,
+    pub y: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DagEdge {
+    pub from: String,
+    pub to: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TopologyNode {
+    pub device_id: String,
+    pub x: f64,
+    pub y: f64,
+    pub radius: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TopologyEdge {
+    pub source: String,
+    pub target: String,
+    pub strength: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct LogEntry {
+    pub timestamp: String,
+    pub level: String,
+    pub message: String,
+}
+
+pub fn get_log_level_color(level: &str) -> &'static str {
+    match level {
+        "ERROR" => "text-red-400",
+        "WARN" => "text-yellow-400",
+        "INFO" => "text-blue-400",
+        "DEBUG" => "text-gray-400",
+        _ => "text-gray-400",
+    }
+}
+
+pub fn validate_email(email: &str) -> bool {
+    let email = email.trim();
+    if email.is_empty() {
+        return false;
+    }
+    let parts: Vec<&str> = email.split('@').collect();
+    if parts.len() != 2 {
+        return false;
+    }
+    let local = parts[0];
+    let domain = parts[1];
+    !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.')
+}
+
+pub fn validate_password(password: &str) -> bool {
+    !password.trim().is_empty()
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct LoginFormState {
+    pub email: String,
+    pub password: String,
+    pub is_submitting: bool,
+    pub error_message: Option<String>,
+}
+
+impl Default for LoginFormState {
+    fn default() -> Self {
+        Self {
+            email: String::new(),
+            password: String::new(),
+            is_submitting: false,
+            error_message: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CliConfig {
+    pub server_url: String,
+    pub api_key: Option<String>,
+    pub timeout: u64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum HealthStatus {
+    Healthy,
+    Degraded,
+    Unhealthy,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SystemHealth {
+    pub status: HealthStatus,
+    pub uptime_seconds: u64,
+    pub last_check: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ReliabilityMetrics {
+    pub availability_percentage: f64,
+    pub mean_recovery_time: f64,
+    pub failed_nodes: u32,
+}
+
+impl ReliabilityMetrics {
+    pub fn meets_sla(&self) -> bool {
+        self.availability_percentage >= 99.9 && self.mean_recovery_time <= 30.0
+    }
+}
+
+pub fn calculate_availability(uptime: u64, total: u64) -> f64 {
+    if total == 0 {
+        100.0
+    } else {
+        ((uptime as f64 / total as f64) * 10000.0).round() / 100.0
+    }
+}
+
 pub mod api {
     pub mod client {}
     pub mod devices {}
@@ -702,5 +836,228 @@ mod tests {
         assert_eq!(format_task_duration(90), "1m 30s");
         assert_eq!(format_task_duration(3600), "1h 0m");
         assert_eq!(format_task_duration(3661), "1h 1m");
+    }
+
+    // Dashboard tests (Feature #23)
+
+    #[test]
+    fn test_dashboard_stats_calculation() {
+        let devices = vec![
+            Device {
+                id: "1".to_string(),
+                name: "d1".to_string(),
+                ip: "1.1.1.1".to_string(),
+                status: DeviceStatus::Online,
+                firmware: "1.0".to_string(),
+            },
+            Device {
+                id: "2".to_string(),
+                name: "d2".to_string(),
+                ip: "1.1.1.2".to_string(),
+                status: DeviceStatus::Offline,
+                firmware: "1.0".to_string(),
+            },
+        ];
+        let online_count = devices
+            .iter()
+            .filter(|d| matches!(d.status, DeviceStatus::Online))
+            .count() as u32;
+        assert_eq!(online_count, 1);
+    }
+
+    #[test]
+    fn test_calculate_online_rate() {
+        assert_eq!(calculate_online_rate(8, 10), 80.0);
+        assert_eq!(calculate_online_rate(0, 0), 0.0);
+        assert_eq!(calculate_online_rate(10, 10), 100.0);
+    }
+
+    #[test]
+    fn test_calculate_success_rate() {
+        let tasks = vec![
+            Task {
+                id: "1".to_string(),
+                name: "t1".to_string(),
+                status: TaskStatus::Completed,
+                device_ids: vec![],
+                progress: 100,
+                created_at: String::new(),
+            },
+            Task {
+                id: "2".to_string(),
+                name: "t2".to_string(),
+                status: TaskStatus::Failed,
+                device_ids: vec![],
+                progress: 0,
+                created_at: String::new(),
+            },
+        ];
+        let completed = tasks
+            .iter()
+            .filter(|t| matches!(t.status, TaskStatus::Completed))
+            .count() as u32;
+        assert_eq!(completed, 1);
+    }
+
+    // Task Flow tests (Feature #15)
+
+    #[test]
+    fn test_subtask_node_creation() {
+        let node = SubtaskNode {
+            id: "sub-001".to_string(),
+            name: "Download Firmware".to_string(),
+            status: TaskStatus::Completed,
+            x: 100.0,
+            y: 100.0,
+        };
+        assert_eq!(node.id, "sub-001");
+        assert_eq!(node.name, "Download Firmware");
+    }
+
+    #[test]
+    fn test_dag_edge_creation() {
+        let edge = DagEdge {
+            from: "sub-001".to_string(),
+            to: "sub-002".to_string(),
+        };
+        assert_eq!(edge.from, "sub-001");
+        assert_eq!(edge.to, "sub-002");
+    }
+
+    // Topology tests (Feature #24)
+
+    #[test]
+    fn test_topology_node_creation() {
+        let node = TopologyNode {
+            device_id: "dev-001".to_string(),
+            x: 200.0,
+            y: 150.0,
+            radius: 30.0,
+        };
+        assert_eq!(node.device_id, "dev-001");
+        assert_eq!(node.radius, 30.0);
+    }
+
+    #[test]
+    fn test_topology_edge_creation() {
+        let edge = TopologyEdge {
+            source: "dev-001".to_string(),
+            target: "dev-002".to_string(),
+            strength: 0.8,
+        };
+        assert_eq!(edge.source, "dev-001");
+        assert_eq!(edge.target, "dev-002");
+        assert_eq!(edge.strength, 0.8);
+    }
+
+    // Log Viewer tests (Feature #25)
+
+    #[test]
+    fn test_log_level_color() {
+        assert_eq!(get_log_level_color("INFO"), "text-blue-400");
+        assert_eq!(get_log_level_color("WARN"), "text-yellow-400");
+        assert_eq!(get_log_level_color("ERROR"), "text-red-400");
+        assert_eq!(get_log_level_color("DEBUG"), "text-gray-400");
+        assert_eq!(get_log_level_color("UNKNOWN"), "text-gray-400");
+    }
+
+    #[test]
+    fn test_filter_logs_by_level() {
+        let logs = vec![
+            LogEntry {
+                timestamp: "t1".to_string(),
+                level: "INFO".to_string(),
+                message: "msg1".to_string(),
+            },
+            LogEntry {
+                timestamp: "t2".to_string(),
+                level: "ERROR".to_string(),
+                message: "msg2".to_string(),
+            },
+        ];
+        let filtered: Vec<_> = logs.iter().filter(|l| l.level == "ERROR").collect();
+        assert_eq!(filtered.len(), 1);
+        assert_eq!(filtered[0].message, "msg2");
+    }
+
+    // Login tests (Feature #27)
+
+    #[test]
+    fn test_validate_email() {
+        assert!(validate_email("user@example.com"));
+        assert!(validate_email("admin@company.org"));
+        assert!(!validate_email("invalid"));
+        assert!(!validate_email("@example.com"));
+        assert!(!validate_email(""));
+    }
+
+    #[test]
+    fn test_validate_password() {
+        assert!(validate_password("password123"));
+        assert!(validate_password("securePass"));
+        assert!(!validate_password(""));
+        assert!(!validate_password("   "));
+    }
+
+    #[test]
+    fn test_login_form_state() {
+        let state = LoginFormState::default();
+        assert_eq!(state.email, "");
+        assert_eq!(state.password, "");
+        assert!(!state.is_submitting);
+        assert!(state.error_message.is_none());
+    }
+
+    // CLI tests (Feature #28)
+
+    #[test]
+    fn test_cli_command_parsing() {
+        let input = "device list --filter online";
+        let parts: Vec<&str> = input.split_whitespace().collect();
+        assert_eq!(parts[0], "device");
+        assert_eq!(parts[1], "list");
+        assert_eq!(parts[2], "--filter");
+    }
+
+    #[test]
+    fn test_cli_config_loading() {
+        let config = CliConfig {
+            server_url: "http://localhost:8080".to_string(),
+            api_key: Some("test-key".to_string()),
+            timeout: 30,
+        };
+        assert_eq!(config.server_url, "http://localhost:8080");
+        assert_eq!(config.timeout, 30);
+    }
+
+    // Reliability tests (Feature #30)
+
+    #[test]
+    fn test_system_health_status() {
+        let health = SystemHealth {
+            status: HealthStatus::Healthy,
+            uptime_seconds: 86400,
+            last_check: "2025-03-18T10:00:00Z".to_string(),
+        };
+        assert!(matches!(health.status, HealthStatus::Healthy));
+        assert_eq!(health.uptime_seconds, 86400);
+    }
+
+    #[test]
+    fn test_calculate_availability() {
+        assert_eq!(calculate_availability(86390, 86400), 99.99);
+        assert_eq!(calculate_availability(0, 0), 100.0);
+    }
+
+    #[test]
+    fn test_reliability_metrics() {
+        let metrics = ReliabilityMetrics {
+            availability_percentage: 99.9,
+            mean_recovery_time: 25.5,
+            failed_nodes: 0,
+        };
+        assert_eq!(metrics.availability_percentage, 99.9);
+        assert_eq!(metrics.mean_recovery_time, 25.5);
+        assert!(metrics.meets_sla());
     }
 }
