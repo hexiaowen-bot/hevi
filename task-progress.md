@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 2/30 · Last: Feature #2 - SQLite Storage Layer (2025-03-17) · Next: Feature #3 - Event Bus System
+Progress: 3/30 · Last: Feature #3 - Event Bus System (2025-03-17) · Next: Feature #4 - Device Discovery
 
 ---
 
@@ -92,5 +92,31 @@ Progress: 2/30 · Last: Feature #2 - SQLite Storage Layer (2025-03-17) · Next: 
 - hevi.toml
 
 **Next**: Feature #3 - Event Bus System
+
+### Session 3 — 2025-03-17
+**Phase**: Worker — Feature #3
+
+**Completed**:
+- Implemented Event Bus System enhancements (Feature #3)
+- Added DeviceDiscovered event type with device info (ip, model, firmware)
+- Enhanced EventBus::publish to use tokio::spawn for non-blocking delivery
+- Added comprehensive test for non-blocking behavior (slow handler vs fast handler)
+- All 39 tests pass (3 new tests added)
+- Coverage: 89.42% (target: 80%)
+- Mutation score: 96.8% (target: 70%)
+- Created ST test case document with 4 test cases
+- Git commit: f217b51
+
+**Metrics**:
+- Tests: 39 passed
+- Coverage: 89.42%
+- Mutation: 96.8%
+
+**Artifacts**:
+- Updated crates/hevi-core/src/events.rs
+- docs/plans/2025-03-17-event-bus-system.md
+- docs/test-cases/feature-3-event-bus-system.md
+
+**Next**: Feature #4 - Device Discovery
 
 

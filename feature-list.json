@@ -92,7 +92,9 @@
       "title": "Event Bus System",
       "description": "Implement publish-subscribe event bus for inter-module communication",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-3-event-bus-system.md",
+      "st_case_count": 4,
       "verification_steps": [
         "Given an EventBus instance, when publishing DeviceDiscovered event, then all subscribers should receive the event",
         "Given multiple subscribers, when one subscriber is slow, then it should not block other subscribers",
