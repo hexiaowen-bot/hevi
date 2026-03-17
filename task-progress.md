@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 1/30 · Last: Feature #1 - Core Types and Errors (2025-03-17) · Next: Feature #2 - SQLite Storage Layer
+Progress: 2/30 · Last: Feature #2 - SQLite Storage Layer (2025-03-17) · Next: Feature #3 - Event Bus System
 
 ---
 
@@ -60,5 +60,37 @@ Progress: 1/30 · Last: Feature #1 - Core Types and Errors (2025-03-17) · Next:
 - examples/basic_types.rs
 
 **Next**: Feature #2 - SQLite Storage Layer
+
+### Session 2 — 2025-03-17
+**Phase**: Worker — Feature #2
+
+**Completed**:
+- Implemented SQLite Storage Layer (Feature #2)
+- Created hevi-storage crate with sqlx, tokio dependencies
+- Implemented StoragePool for SQLite connection pooling with configurable parameters
+- Implemented Migrator for database migrations with version tracking
+- Implemented Device entity with DeviceStatus enum
+- Implemented DeviceRepository trait with full CRUD operations
+- Added 30 comprehensive unit tests
+- Coverage: 95%+ for hevi-storage crate (target: 80%)
+- Mutation score: 90.2% (target: 70%)
+- Created ST test case document with 6 test cases
+- Created usage example (storage_usage.rs)
+- Added FromStr trait for ID types in hevi-core
+- Git commit: b0e7d46
+
+**Metrics**:
+- Tests: 30 passed
+- Coverage: 95%+
+- Mutation: 90.2%
+
+**Artifacts**:
+- crates/hevi-storage/
+- docs/plans/2025-03-17-sqlite-storage-layer.md
+- docs/test-cases/feature-2-sqlite-storage-layer.md
+- examples/storage_usage.rs
+- hevi.toml
+
+**Next**: Feature #3 - Event Bus System
 
 

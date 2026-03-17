@@ -4,5 +4,5 @@
   "plugin": [
     "opencode-scheduler"
   ],
-  "model": "gitlab/duo-chat-gpt-5-2"
+  "model": "kimi-for-coding/k2p5"
 }

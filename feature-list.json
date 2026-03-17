@@ -75,7 +75,9 @@
       "title": "SQLite Storage Layer",
       "description": "Implement database connection pool, migrations, and basic CRUD operations",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-2-sqlite-storage-layer.md",
+      "st_case_count": 6,
       "verification_steps": [
         "Given a SQLite database URL, when connecting with sqlx, then connection pool should be established with configured max connections",
         "Given database schema changes, when running migrations, then all tables should be created with correct columns and indexes",
