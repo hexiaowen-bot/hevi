@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 15/30 · Last: Features #20-21 - Cluster Core (2025-03-17) · Next: Features #17-19, #22-30
+Progress: 20/30 · Last: Features #17-19, #22, #26 - API, WebSocket, Auth (2025-03-17) · Next: Features #9, #14-15, #23-25, #27-30
 
 ---
 

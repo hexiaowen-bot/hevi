@@ -309,7 +309,7 @@
       "title": "Device REST API",
       "description": "REST endpoints for device CRUD, discovery, and operations",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given authenticated request, when GET /api/v1/devices, then should return paginated device list with status and metadata",
         "Given valid device ID, when GET /api/v1/devices/{id}, then should return device details including connection info",
@@ -324,7 +324,7 @@
       "title": "Task REST API",
       "description": "REST endpoints for task management and progress streaming",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given valid task definition, when POST /api/v1/tasks, then should create task and return 201 with task ID",
         "Given running task, when GET /api/v1/tasks/{id}/progress with Accept: text/event-stream, then should receive SSE events",
@@ -339,7 +339,7 @@
       "title": "WebSocket Real-time API",
       "description": "WebSocket endpoints for live updates and bidirectional communication",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given WebSocket connection to /ws, when subscribing to device events, then should receive DeviceStatusChanged events in real-time",
         "Given 1000 concurrent WebSocket connections, when broadcasting event, then all clients should receive within 100ms",
@@ -384,7 +384,7 @@
       "title": "gRPC Cluster API",
       "description": "gRPC service for inter-node communication",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given gRPC client, when calling RequestVote, then should return VoteResponse with term and vote granted status",
         "Given Leader node, when streaming AppendEntries to Follower, then Follower should append entries and return success",
@@ -447,7 +447,7 @@
       "title": "Authentication System",
       "description": "JWT-based authentication with login/logout and token refresh",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given valid credentials, when POST /api/v1/auth/login, then should return JWT token with 24h expiration",
         "Given expired token, when accessing protected endpoint, then should return 401 with token expired message",
