@@ -179,6 +179,154 @@ pub fn complete_discovery(mut state: DiscoveryState, count: u32) -> DiscoverySta
     state
 }
 
+// Task-related types and functions for Feature #14
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum TaskStatus {
+    Pending,
+    Running,
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+impl TaskStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            TaskStatus::Pending => "pending",
+            TaskStatus::Running => "running",
+            TaskStatus::Completed => "completed",
+            TaskStatus::Failed => "failed",
+            TaskStatus::Cancelled => "cancelled",
+        }
+    }
+
+    pub fn color_class(&self) -> &'static str {
+        match self {
+            TaskStatus::Pending => "bg-gray-400",
+            TaskStatus::Running => "bg-blue-500",
+            TaskStatus::Completed => "bg-green-500",
+            TaskStatus::Failed => "bg-red-500",
+            TaskStatus::Cancelled => "bg-yellow-500",
+        }
+    }
+}
+
+impl From<&str> for TaskStatus {
+    fn from(s: &str) -> Self {
+        match s.to_lowercase().as_str() {
+            "pending" => TaskStatus::Pending,
+            "running" => TaskStatus::Running,
+            "completed" => TaskStatus::Completed,
+            "failed" => TaskStatus::Failed,
+            "cancelled" => TaskStatus::Cancelled,
+            _ => TaskStatus::Pending,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Task {
+    pub id: String,
+    pub name: String,
+    pub status: TaskStatus,
+    pub device_ids: Vec<String>,
+    pub progress: u32,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TaskProgress {
+    pub task_id: String,
+    pub completed: u32,
+    pub total: u32,
+    pub percentage: u32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TaskLog {
+    pub timestamp: String,
+    pub level: String,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TasksPageState {
+    pub tasks: Vec<Task>,
+    pub selected_task: Option<String>,
+    pub show_create_modal: bool,
+    pub loading: bool,
+}
+
+impl Default for TasksPageState {
+    fn default() -> Self {
+        Self {
+            tasks: vec![],
+            selected_task: None,
+            show_create_modal: false,
+            loading: false,
+        }
+    }
+}
+
+pub fn get_task_status_color(status: &str) -> &'static str {
+    TaskStatus::from(status).color_class()
+}
+
+pub fn calculate_task_progress(completed: u32, total: u32) -> u32 {
+    if total == 0 {
+        0
+    } else {
+        ((completed as f64 / total as f64) * 100.0) as u32
+    }
+}
+
+pub fn create_task(name: String, device_ids: Vec<String>) -> Task {
+    Task {
+        id: format!("task-{}", uuid::Uuid::new_v4()),
+        name,
+        status: TaskStatus::Pending,
+        device_ids,
+        progress: 0,
+        created_at: chrono::Local::now().to_rfc3339(),
+    }
+}
+
+pub fn cancel_task(mut task: Task) -> Task {
+    if task.status == TaskStatus::Pending || task.status == TaskStatus::Running {
+        task.status = TaskStatus::Cancelled;
+    }
+    task
+}
+
+pub fn parse_task_logs(log_text: &str) -> Vec<TaskLog> {
+    log_text
+        .lines()
+        .filter_map(|line| {
+            let parts: Vec<&str> = line.splitn(3, ' ').collect();
+            if parts.len() >= 3 {
+                Some(TaskLog {
+                    timestamp: parts[0].to_string(),
+                    level: parts[1].to_string(),
+                    message: parts[2].to_string(),
+                })
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+pub fn format_task_duration(seconds: u64) -> String {
+    if seconds < 60 {
+        format!("{}s", seconds)
+    } else if seconds < 3600 {
+        format!("{}m {}s", seconds / 60, seconds % 60)
+    } else {
+        format!("{}h {}m", seconds / 3600, (seconds % 3600) / 60)
+    }
+}
+
 pub mod api {
     pub mod client {}
     pub mod devices {}
@@ -420,5 +568,139 @@ mod tests {
         let state = complete_discovery(state, 5);
         assert!(!state.in_progress);
         assert_eq!(state.discovered_count, 5);
+    }
+
+    // Task-related tests (Feature #14)
+
+    #[test]
+    fn test_task_status_as_str() {
+        assert_eq!(TaskStatus::Pending.as_str(), "pending");
+        assert_eq!(TaskStatus::Running.as_str(), "running");
+        assert_eq!(TaskStatus::Completed.as_str(), "completed");
+        assert_eq!(TaskStatus::Failed.as_str(), "failed");
+        assert_eq!(TaskStatus::Cancelled.as_str(), "cancelled");
+    }
+
+    #[test]
+    fn test_task_status_color_class() {
+        assert_eq!(TaskStatus::Pending.color_class(), "bg-gray-400");
+        assert_eq!(TaskStatus::Running.color_class(), "bg-blue-500");
+        assert_eq!(TaskStatus::Completed.color_class(), "bg-green-500");
+        assert_eq!(TaskStatus::Failed.color_class(), "bg-red-500");
+        assert_eq!(TaskStatus::Cancelled.color_class(), "bg-yellow-500");
+    }
+
+    #[test]
+    fn test_task_status_from_str() {
+        assert_eq!(TaskStatus::from("pending"), TaskStatus::Pending);
+        assert_eq!(TaskStatus::from("Pending"), TaskStatus::Pending);
+        assert_eq!(TaskStatus::from("RUNNING"), TaskStatus::Running);
+        assert_eq!(TaskStatus::from("completed"), TaskStatus::Completed);
+        assert_eq!(TaskStatus::from("failed"), TaskStatus::Failed);
+        assert_eq!(TaskStatus::from("cancelled"), TaskStatus::Cancelled);
+        assert_eq!(TaskStatus::from("unknown"), TaskStatus::Pending);
+    }
+
+    #[test]
+    fn test_task_struct() {
+        let task = Task {
+            id: "task-001".to_string(),
+            name: "Update Firmware".to_string(),
+            status: TaskStatus::Running,
+            device_ids: vec!["dev-001".to_string(), "dev-002".to_string()],
+            progress: 50,
+            created_at: "2025-03-18T10:00:00Z".to_string(),
+        };
+        assert_eq!(task.id, "task-001");
+        assert_eq!(task.name, "Update Firmware");
+        assert_eq!(task.status, TaskStatus::Running);
+        assert_eq!(task.device_ids.len(), 2);
+        assert_eq!(task.progress, 50);
+    }
+
+    #[test]
+    fn test_tasks_page_state_default() {
+        let state = TasksPageState::default();
+        assert!(state.tasks.is_empty());
+        assert!(state.selected_task.is_none());
+        assert!(!state.show_create_modal);
+        assert!(!state.loading);
+    }
+
+    #[test]
+    fn test_get_task_status_color() {
+        assert_eq!(get_task_status_color("pending"), "bg-gray-400");
+        assert_eq!(get_task_status_color("running"), "bg-blue-500");
+        assert_eq!(get_task_status_color("completed"), "bg-green-500");
+        assert_eq!(get_task_status_color("failed"), "bg-red-500");
+        assert_eq!(get_task_status_color("cancelled"), "bg-yellow-500");
+    }
+
+    #[test]
+    fn test_calculate_task_progress() {
+        assert_eq!(calculate_task_progress(0, 100), 0);
+        assert_eq!(calculate_task_progress(25, 100), 25);
+        assert_eq!(calculate_task_progress(50, 100), 50);
+        assert_eq!(calculate_task_progress(100, 100), 100);
+        assert_eq!(calculate_task_progress(0, 0), 0);
+    }
+
+    #[test]
+    fn test_cancel_task() {
+        let pending_task = Task {
+            id: "task-001".to_string(),
+            name: "Test".to_string(),
+            status: TaskStatus::Pending,
+            device_ids: vec![],
+            progress: 0,
+            created_at: String::new(),
+        };
+        let cancelled = cancel_task(pending_task);
+        assert_eq!(cancelled.status, TaskStatus::Cancelled);
+
+        let running_task = Task {
+            id: "task-002".to_string(),
+            name: "Test".to_string(),
+            status: TaskStatus::Running,
+            device_ids: vec![],
+            progress: 50,
+            created_at: String::new(),
+        };
+        let cancelled = cancel_task(running_task);
+        assert_eq!(cancelled.status, TaskStatus::Cancelled);
+
+        let completed_task = Task {
+            id: "task-003".to_string(),
+            name: "Test".to_string(),
+            status: TaskStatus::Completed,
+            device_ids: vec![],
+            progress: 100,
+            created_at: String::new(),
+        };
+        let still_completed = cancel_task(completed_task);
+        assert_eq!(still_completed.status, TaskStatus::Completed);
+    }
+
+    #[test]
+    fn test_parse_task_logs() {
+        let log_text = "2025-03-18T10:00:00Z INFO Starting task
+2025-03-18T10:00:01Z DEBUG Connecting to device
+2025-03-18T10:00:02Z ERROR Connection failed";
+        let logs = parse_task_logs(log_text);
+        assert_eq!(logs.len(), 3);
+        assert_eq!(logs[0].timestamp, "2025-03-18T10:00:00Z");
+        assert_eq!(logs[0].level, "INFO");
+        assert_eq!(logs[0].message, "Starting task");
+        assert_eq!(logs[2].level, "ERROR");
+        assert_eq!(logs[2].message, "Connection failed");
+    }
+
+    #[test]
+    fn test_format_task_duration() {
+        assert_eq!(format_task_duration(30), "30s");
+        assert_eq!(format_task_duration(60), "1m 0s");
+        assert_eq!(format_task_duration(90), "1m 30s");
+        assert_eq!(format_task_duration(3600), "1h 0m");
+        assert_eq!(format_task_duration(3661), "1h 1m");
     }
 }

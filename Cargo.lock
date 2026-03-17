@@ -1243,8 +1243,10 @@ dependencies = [
 name = "hevi-web"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "hevi-core",
  "serde",
+ "uuid",
 ]
 
 [[package]]

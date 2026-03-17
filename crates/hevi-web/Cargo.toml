@@ -9,6 +9,8 @@ crate-type = ["rlib"]
 [dependencies]
 serde = { workspace = true }
 hevi-core = { path = "../hevi-core" }
+uuid = { workspace = true }
+chrono = { workspace = true }
 
 [dev-dependencies]
 
