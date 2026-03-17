@@ -1136,6 +1136,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "hevi-cluster"
+version = "0.1.0"
+dependencies = [
+ "hevi-core",
+ "serde",
+ "thiserror 1.0.69",
+ "tokio",
+ "tokio-test",
+ "tracing",
+]
+
+[[package]]
 name = "hevi-core"
 version = "0.1.0"
 dependencies = [

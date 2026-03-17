@@ -6,6 +6,7 @@ members = [
     "crates/hevi-ssh",
     "crates/hevi-task",
     "crates/hevi-api",
+    "crates/hevi-cluster",
 ]
 resolver = "2"
 
