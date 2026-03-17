@@ -1,0 +1,36 @@
+[package]
+name = "hevi-task"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hevi-core = { path = "../hevi-core" }
+hevi-storage = { path = "../hevi-storage" }
+
+# Async
+tokio = { workspace = true }
+async-trait = { workspace = true }
+futures = "^0.3"
+
+# Time
+chrono = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { version = "^1.0" }
+
+# Error handling
+thiserror = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+# Validation
+validator = { version = "^0.18", features = ["derive"] }
+
+[dev-dependencies]
+tokio-test = { workspace = true }
