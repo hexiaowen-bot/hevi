@@ -33,3 +33,4 @@ tracing = { workspace = true }
 [dev-dependencies]
 tokio-test = { workspace = true }
 axum-test = "^17"
+hevi-storage = { path = "../hevi-storage" }
