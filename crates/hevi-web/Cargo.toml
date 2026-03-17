@@ -1,0 +1,17 @@
+[package]
+name = "hevi-web"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+serde = { workspace = true }
+hevi-core = { path = "../hevi-core" }
+
+[dev-dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true

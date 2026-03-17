@@ -38,5 +38,6 @@ enabled = true
 ws_keepalive = 30
 
 [security]
+jwt_secret = "dev-secret-key-for-testing-only-change-in-production"
 jwt_expiration = 24
 https_enabled = false

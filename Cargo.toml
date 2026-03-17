@@ -8,6 +8,7 @@ members = [
     "crates/hevi-api",
     "crates/hevi-cluster",
     "crates/hevi-websocket",
+    "crates/hevi-web",
 ]
 resolver = "2"
 

@@ -1240,6 +1240,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hevi-web"
+version = "0.1.0"
+dependencies = [
+ "hevi-core",
+ "serde",
+]
+
+[[package]]
 name = "hevi-websocket"
 version = "0.1.0"
 dependencies = [
