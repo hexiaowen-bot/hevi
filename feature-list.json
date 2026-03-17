@@ -186,7 +186,9 @@
       "title": "Device Web UI",
       "description": "Leptos components for device list, details, and operations",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-9-device-web-ui.md",
+      "st_case_count": 6,
       "verification_steps": [
         "[devtools] Navigate to /devices → EXPECT: device table with columns Name, IP, Status, Actions; click device row → EXPECT: device details panel with tabs Overview, Tasks, Logs",
         "[devtools] Click 'Discover Devices' button → EXPECT: discovery progress modal; after completion → EXPECT: new devices appear in table with status indicator",

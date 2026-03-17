@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 20/30 · Last: Features #17-19, #22, #26 - API, WebSocket, Auth (2025-03-17) · Next: Features #9, #14-15, #23-25, #27-30
+Progress: 21/30 · Last: Feature #9 - Device Web UI (2025-03-18) · Next: Features #14-15, #23-25, #27-30
 
 ---
 
@@ -151,4 +151,34 @@ Progress: 20/30 · Last: Features #17-19, #22, #26 - API, WebSocket, Auth (2025-
 **Next**: Feature #5 - Device Connection Management
 
 ---
+
+### Session 6 — 2025-03-18
+**Phase**: Worker — Feature #9
+
+**Completed**:
+- Implemented Device Web UI foundational types and state management (Feature #9)
+- Created hevi-web crate with workspace integration
+- Implemented DeviceStatus enum with UCD-compliant color classes
+- Implemented core types: Device, DeviceRow, DevicesPageState, DiscoveryState
+- Implemented state management functions for device selection and discovery
+- Added 25 comprehensive unit and integration tests
+- Coverage: 100% for hevi-web/src/lib.rs (target: 80%)
+- Mutation score: 95.1% (target: 70%)
+- Created implementation plan (2025-03-18-device-web-ui.md)
+- Created ST test case document with 6 test cases (feature-9-device-web-ui.md)
+- Added usage example (examples/device_web_ui.rs)
+- Git commit: 94608b6
+
+**Metrics**:
+- Tests: 25 passed
+- Coverage: 100%
+- Mutation: 95.1%
+
+**Artifacts**:
+- crates/hevi-web/
+- docs/plans/2025-03-18-device-web-ui.md
+- docs/test-cases/feature-9-device-web-ui.md
+- examples/device_web_ui.rs
+
+**Next**: Feature #14 - Task Web UI
 
