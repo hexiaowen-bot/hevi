@@ -109,7 +109,9 @@
       "title": "Device Discovery",
       "description": "Implement network scanning to discover OpenFang devices on local network",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-4-device-discovery.md",
+      "st_case_count": 4,
       "verification_steps": [
         "Given a /24 subnet, when scanning with 50 concurrent probes, then discovery should complete within 30 seconds",
         "Given a responsive device on port 80/22, when probing, then DeviceInfo should be extracted with correct model and firmware",

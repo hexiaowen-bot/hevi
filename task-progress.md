@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 3/30 · Last: Feature #3 - Event Bus System (2025-03-17) · Next: Feature #4 - Device Discovery
+Progress: 4/30 · Last: Feature #4 - Device Discovery (2025-03-17) · Next: Feature #5 - Device Connection Management
 
 ---
 
@@ -119,4 +119,36 @@ Progress: 3/30 · Last: Feature #3 - Event Bus System (2025-03-17) · Next: Feat
 
 **Next**: Feature #4 - Device Discovery
 
+### Session 4 — 2025-03-17
+**Phase**: Worker — Feature #4
+
+**Completed**:
+- Implemented Device Discovery (Feature #4)
+- Created hevi-device crate for device management
+- Implemented DeviceInfo struct with OpenFang validation
+- Implemented PortProbe for TCP port scanning (ports 80, 22)
+- Implemented NetworkScanner with 50 concurrent probes using semaphore
+- Implemented DiscoveryService with 30-second timeout
+- Support CIDR notation parsing (/24, /30, etc.)
+- 16 tests (14 pass, 2 ignored for network isolation)
+- Coverage: 87%+ for hevi-device (target: 80%)
+- Mutation score: 82.6% (target: 70%)
+- Created ST test case document with 4 test cases
+- Created usage example (device_discovery.rs)
+- Git commit: c609931
+
+**Metrics**:
+- Tests: 16 (14 pass, 2 ignored)
+- Coverage: 87%+
+- Mutation: 82.6%
+
+**Artifacts**:
+- crates/hevi-device/
+- docs/plans/2025-03-17-device-discovery.md
+- docs/test-cases/feature-4-device-discovery.md
+- examples/device_discovery.rs
+
+**Next**: Feature #5 - Device Connection Management
+
+---
 
