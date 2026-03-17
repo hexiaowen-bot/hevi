@@ -12,6 +12,21 @@ pub trait Event: Send + Sync + Debug + 'static {
     fn event_type(&self) -> &'static str;
 }
 
+/// Device discovered event
+#[derive(Debug, Clone)]
+pub struct DeviceDiscovered {
+    pub device_id: DeviceId,
+    pub ip_address: String,
+    pub model: String,
+    pub firmware_version: String,
+}
+
+impl Event for DeviceDiscovered {
+    fn event_type(&self) -> &'static str {
+        "DeviceDiscovered"
+    }
+}
+
 /// Device connected event
 #[derive(Debug, Clone)]
 pub struct DeviceConnected {
@@ -153,14 +168,18 @@ impl EventBus {
         }
     }
 
-    /// Publish an event to all subscribers
+    /// Publish an event to all subscribers (fire-and-forget)
     pub async fn publish<E: Event>(&self, event: E) {
         let event = Arc::new(event) as Arc<dyn Event>;
         let handlers = self.handlers.read().await;
 
         if let Some(handler_entries) = handlers.get(&TypeId::of::<E>()) {
             for entry in handler_entries {
-                entry.handler.handle(Arc::clone(&event)).await;
+                let handler = Arc::clone(&entry.handler);
+                let event = Arc::clone(&event);
+                tokio::spawn(async move {
+                    handler.handle(event).await;
+                });
             }
         }
     }
@@ -184,7 +203,9 @@ impl Default for EventBus {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::atomic::{AtomicUsize, Ordering, AtomicBool};
+    use std::time::Duration;
+    use tokio::time::sleep;
 
     struct TestHandler {
         counter: Arc<AtomicUsize>,
@@ -411,5 +432,125 @@ mod tests {
 
         tokio::time::sleep(tokio::time::Duration::from_millis(50)).await;
         assert_eq!(counter.load(Ordering::SeqCst), 5);
+    }
+
+    #[tokio::test]
+    async fn should_deliver_device_discovered_event() {
+        let bus = EventBus::new();
+        let counter = Arc::new(AtomicUsize::new(0));
+        let handler: Arc<dyn EventHandler> = Arc::new(TestHandler {
+            counter: counter.clone(),
+        });
+
+        bus.subscribe::<DeviceDiscovered>(handler).await;
+
+        let event = DeviceDiscovered {
+            device_id: DeviceId::new(),
+            ip_address: "192.168.1.100".to_string(),
+            model: "T10".to_string(),
+            firmware_version: "1.0.0".to_string(),
+        };
+
+        bus.publish(event).await;
+
+        sleep(Duration::from_millis(10)).await;
+        assert_eq!(counter.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn slow_handler_should_not_block_fast_handler() {
+        use std::sync::atomic::AtomicU64;
+
+        struct SlowHandler {
+            counter: Arc<AtomicU64>,
+        }
+
+        #[async_trait]
+        impl EventHandler for SlowHandler {
+            async fn handle(&self, _event: Arc<dyn Event>) {
+                sleep(Duration::from_millis(100)).await;
+                self.counter.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+
+        struct FastHandler {
+            counter: Arc<AtomicU64>,
+        }
+
+        #[async_trait]
+        impl EventHandler for FastHandler {
+            async fn handle(&self, _event: Arc<dyn Event>) {
+                self.counter.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+
+        let bus = EventBus::new();
+        let slow_counter = Arc::new(AtomicU64::new(0));
+        let fast_counter = Arc::new(AtomicU64::new(0));
+
+        let slow_handler: Arc<dyn EventHandler> = Arc::new(SlowHandler {
+            counter: slow_counter.clone(),
+        });
+        let fast_handler: Arc<dyn EventHandler> = Arc::new(FastHandler {
+            counter: fast_counter.clone(),
+        });
+
+        bus.subscribe::<DeviceDiscovered>(slow_handler).await;
+        bus.subscribe::<DeviceDiscovered>(fast_handler).await;
+
+        let event = DeviceDiscovered {
+            device_id: DeviceId::new(),
+            ip_address: "192.168.1.1".to_string(),
+            model: "T10".to_string(),
+            firmware_version: "1.0.0".to_string(),
+        };
+
+        let start = tokio::time::Instant::now();
+        bus.publish(event).await;
+        let elapsed = start.elapsed();
+
+        // Publish should return immediately (< 10ms), not waiting for slow handler (100ms)
+        assert!(
+            elapsed < Duration::from_millis(10),
+            "Publish was blocked by slow handler: elapsed={:?}",
+            elapsed
+        );
+
+        // Give a small moment for tasks to be spawned and started
+        sleep(Duration::from_millis(5)).await;
+
+        // Fast handler should complete well before slow handler
+        sleep(Duration::from_millis(20)).await;
+        assert_eq!(
+            fast_counter.load(Ordering::SeqCst),
+            1,
+            "Fast handler should have completed"
+        );
+
+        // Slow handler should NOT have completed yet (we're at ~25ms, slow handler takes 100ms)
+        assert_eq!(
+            slow_counter.load(Ordering::SeqCst),
+            0,
+            "Slow handler should NOT have completed yet"
+        );
+
+        // Wait for slow handler to complete
+        sleep(Duration::from_millis(100)).await;
+        assert_eq!(
+            slow_counter.load(Ordering::SeqCst),
+            1,
+            "Slow handler should have completed"
+        );
+    }
+
+    #[tokio::test]
+    async fn device_discovered_event_type_should_be_correct() {
+        let event = DeviceDiscovered {
+            device_id: DeviceId::new(),
+            ip_address: "192.168.1.1".to_string(),
+            model: "T20".to_string(),
+            firmware_version: "2.0.0".to_string(),
+        };
+        assert_eq!(event.event_type(), "DeviceDiscovered");
     }
 }
