@@ -5,6 +5,7 @@ members = [
     "crates/hevi-device",
     "crates/hevi-ssh",
     "crates/hevi-task",
+    "crates/hevi-api",
 ]
 resolver = "2"
 

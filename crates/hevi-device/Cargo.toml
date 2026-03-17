@@ -28,6 +28,9 @@ serde_json = { version = "^1.0" }
 # Networking
 cidr = "^0.3"
 
+# Cryptography
+sha2 = "^0.10"
+
 # Error handling
 thiserror = { workspace = true }
 
