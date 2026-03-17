@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 11/30 · Last: Features #10-13 - Task Management Core (2025-03-17) · Next: Features #8, #9, #14-30
+Progress: 13/30 · Last: Features #8, #16 - Firmware & REST API (2025-03-17) · Next: Features #14, #15, #17-30
 
 ---
 

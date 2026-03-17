@@ -171,7 +171,7 @@
       "title": "Firmware Upgrade",
       "description": "Download, verify, and install firmware updates with rollback support",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given a firmware file URL, when downloading, then file should be verified with SHA256 checksum",
         "Given a valid firmware, when upgrading device, then progress should be reported at 10% intervals",
@@ -294,7 +294,7 @@
       "title": "REST API Foundation",
       "description": "Axum-based REST API with routing, middleware, and error handling",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given server running, when GET /health, then should return 200 with {status: 'healthy'}",
         "Given invalid JSON in request body, when POST /api/v1/tasks, then should return 400 with detailed error message",
