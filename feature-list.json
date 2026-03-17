@@ -202,7 +202,7 @@
       "title": "Task Definition and Validation",
       "description": "Define task structures with operations, dependencies, and validation rules",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given a task definition with target devices and operations, when validating, then all device IDs should exist and be online",
         "Given a task with circular dependencies, when validating, then validation should fail with clear error message",
@@ -217,7 +217,7 @@
       "title": "Task Scheduler Engine",
       "description": "Implement task queue, priority scheduling, and dependency resolution",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given 3 tasks with priorities High/Medium/Low, when queuing, then High priority task should be scheduled first",
         "Given Task B depending on Task A, when Task A completes, then Task B should automatically start",
@@ -232,7 +232,7 @@
       "title": "Agent Pool and Execution",
       "description": "Manage agent lifecycle and execute subtasks with concurrency control",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given agent pool size of 100, when submitting 150 subtasks, then only 100 should execute concurrently with remaining queued",
         "Given a subtask, when agent executes it on device, then result should be captured with success/failure status",
@@ -247,7 +247,7 @@
       "title": "Task Progress Tracking",
       "description": "Track and report task execution progress with real-time updates",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given a task with 10 subtasks, when 3 complete, then progress should be 30% with completed subtask list",
         "Given a running task, when subscribing to progress events, then updates should be received within 1 second of state change",

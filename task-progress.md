@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 7/30 · Last: Features #5-7 - Device Management Core (2025-03-17) · Next: Feature #8 - Firmware Upgrade
+Progress: 11/30 · Last: Features #10-13 - Task Management Core (2025-03-17) · Next: Features #8, #9, #14-30
 
 ---
 
