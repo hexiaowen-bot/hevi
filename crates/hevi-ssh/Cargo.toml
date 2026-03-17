@@ -1,0 +1,33 @@
+[package]
+name = "hevi-ssh"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hevi-core = { path = "../hevi-core" }
+
+# Async
+tokio = { workspace = true }
+
+# SSH
+russh = "^0.50"
+async-trait = { workspace = true }
+
+# Connection pooling
+deadpool = "^0.12"
+
+# Error handling
+thiserror = { workspace = true }
+
+# Time
+chrono = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio-test = { workspace = true }

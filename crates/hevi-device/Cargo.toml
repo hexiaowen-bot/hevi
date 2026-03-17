@@ -12,8 +12,11 @@ hevi-core = { path = "../hevi-core" }
 hevi-storage = { path = "../hevi-storage" }
 
 # Async
-tokio = { workspace = true, features = ["full"] }
+tokio = { workspace = true }
 async-trait = { workspace = true }
+
+# Time
+chrono = { workspace = true }
 
 # HTTP
 reqwest = { version = "^0.12", default-features = false, features = ["rustls-tls"] }
