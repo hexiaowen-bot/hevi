@@ -264,7 +264,9 @@
       "title": "Task Web UI",
       "description": "Leptos components for task creation, monitoring, and management",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-14-task-web-ui.md",
+      "st_case_count": 6,
       "verification_steps": [
         "[devtools] Navigate to /tasks → click 'New Task' → fill name, select devices, add operations → click Create → EXPECT: redirect to task detail page with progress bar",
         "[devtools] On task detail page → EXPECT: real-time progress updates; click 'View Logs' → EXPECT: subtask execution logs with timestamps and outputs",

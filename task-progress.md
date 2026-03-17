@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 21/30 · Last: Feature #9 - Device Web UI (2025-03-18) · Next: Features #14-15, #23-25, #27-30
+Progress: 22/30 · Last: Feature #14 - Task Web UI (2025-03-18) · Next: Features #15, #23-25, #27-30
 
 ---
 
@@ -181,4 +181,34 @@ Progress: 21/30 · Last: Feature #9 - Device Web UI (2025-03-18) · Next: Featur
 - examples/device_web_ui.rs
 
 **Next**: Feature #14 - Task Web UI
+
+---
+
+### Session 7 — 2025-03-18
+**Phase**: Worker — Feature #14
+
+**Completed**:
+- Implemented Task Web UI types and state management (Feature #14)
+- Added TaskStatus enum with UCD-compliant color classes
+- Added Task, TaskProgress, TaskLog types for task management
+- Added TasksPageState for UI state management
+- Implemented task management functions: create_task, cancel_task, calculate_task_progress, parse_task_logs, format_task_duration
+- Added 10 new tests (total 35) for task functionality
+- Coverage: 96.6% for hevi-web/src/lib.rs (target: 80%)
+- Mutation score: 98.6% (target: 70%)
+- Created implementation plan (2025-03-18-task-web-ui.md)
+- Created ST test case document with 6 test cases (feature-14-task-web-ui.md)
+- Git commit: 18651f1
+
+**Metrics**:
+- Tests: 35 passed
+- Coverage: 96.6%
+- Mutation: 98.6%
+
+**Artifacts**:
+- Updated crates/hevi-web/src/lib.rs
+- docs/plans/2025-03-18-task-web-ui.md
+- docs/test-cases/feature-14-task-web-ui.md
+
+**Next**: Feature #15 - Task Flow Visualization
 

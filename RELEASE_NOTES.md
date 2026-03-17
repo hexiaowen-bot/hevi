@@ -18,6 +18,13 @@
   - 25 comprehensive tests with 100% line coverage and 95.1% mutation score
   - ST test case document with 6 acceptance test cases
   - Usage example (examples/device_web_ui.rs)
+- **Feature #14: Task Web UI**
+  - TaskStatus enum with UCD-compliant color mappings (pending=gray, running=blue, completed=green, failed=red, cancelled=yellow)
+  - Task, TaskProgress, TaskLog types for task management
+  - TasksPageState for UI state management
+  - Task management functions: create_task, cancel_task, calculate_task_progress, parse_task_logs, format_task_duration
+  - 10 new tests (total 35) with 96.6% line coverage and 98.6% mutation score
+  - ST test case document with 6 acceptance test cases
 
 ### Changed
 - (none yet)
