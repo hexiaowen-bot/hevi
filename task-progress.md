@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 4/30 · Last: Feature #4 - Device Discovery (2025-03-17) · Next: Feature #5 - Device Connection Management
+Progress: 7/30 · Last: Features #5-7 - Device Management Core (2025-03-17) · Next: Feature #8 - Firmware Upgrade
 
 ---
 

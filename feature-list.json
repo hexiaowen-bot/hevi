@@ -126,7 +126,7 @@
       "title": "Device Connection Management",
       "description": "Implement SSH and HTTP connection handling with authentication and pooling",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given valid SSH credentials, when connecting to device, then connection should be established with >99% success rate",
         "Given multiple connection requests, when using connection pool, then connections should be reused up to pool limit",
@@ -141,7 +141,7 @@
       "title": "Device State Management",
       "description": "Track device online/offline status with health checks and state transitions",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given a connected device, when health check succeeds, then status should remain Online with updated last_seen",
         "Given a device, when 3 consecutive health checks fail, then status should transition to Offline",
@@ -156,7 +156,7 @@
       "title": "Remote Command Execution",
       "description": "Execute shell commands on devices and return output with timeout handling",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given an Online device, when executing 'uptime' command, then output should be returned within 10 seconds",
         "Given a long-running command, when timeout expires, then execution should be cancelled and partial output returned",
