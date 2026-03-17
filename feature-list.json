@@ -58,7 +58,9 @@
       "title": "Core Types and Errors",
       "description": "Define shared types, error handling, and domain models used across all crates",
       "priority": "high",
-      "status": "failing",
+      "status": "passing",
+      "st_case_path": "docs/test-cases/feature-1-core-types-errors.md",
+      "st_case_count": 3,
       "verification_steps": [
         "Given a Rust project setup, when defining DeviceId, TaskId, NodeId types, then they should be strongly typed wrappers around UUID",
         "Given error scenarios, when using HeviError enum, then it should support thiserror derive and proper error chaining",
