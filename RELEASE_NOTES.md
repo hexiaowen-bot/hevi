@@ -25,6 +25,30 @@
   - Task management functions: create_task, cancel_task, calculate_task_progress, parse_task_logs, format_task_duration
   - 10 new tests (total 35) with 96.6% line coverage and 98.6% mutation score
   - ST test case document with 6 acceptance test cases
+- **Feature #15: Task Flow Visualization**
+  - SubtaskNode and DagEdge types for DAG visualization
+  - Support for interactive task dependency graphs
+- **Feature #23: Dashboard Web UI**
+  - calculate_online_rate function for device statistics
+  - Dashboard statistics calculation helpers
+- **Feature #24: Device Topology Visualization**
+  - TopologyNode and TopologyEdge types for network graph
+  - Support for device positioning and connection strength
+- **Feature #25: Log Viewer Web UI**
+  - LogEntry type with timestamp, level, message
+  - get_log_level_color function for log level styling
+  - Log filtering capabilities
+- **Feature #27: Login Web UI**
+  - validate_email and validate_password functions
+  - LoginFormState for form management
+- **Feature #28: CLI Tool Foundation**
+  - CliConfig type for CLI configuration
+  - Command parsing support
+- **Feature #30: Reliability Requirements**
+  - SystemHealth and HealthStatus types
+  - ReliabilityMetrics with SLA checking
+  - calculate_availability function for uptime metrics
+  - 20 additional tests (total 69) for all new features
 
 ### Changed
 - (none yet)
