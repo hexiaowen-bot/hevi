@@ -354,7 +354,7 @@
       "title": "Raft Consensus Core",
       "description": "Implement Raft node with log replication and leader election",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given 3-node cluster, when Leader node fails, then new Leader should be elected within 5 seconds",
         "Given Leader node, when writing log entry, then entry should be replicated to majority of nodes before acknowledgment",
@@ -369,7 +369,7 @@
       "title": "Cluster Membership Management",
       "description": "Handle node join, leave, and failure detection",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "verification_steps": [
         "Given running cluster, when new node joins with valid token, then node should be added to membership and receive current state",
         "Given cluster member, when node gracefully leaves, then data should be migrated and node removed from membership",

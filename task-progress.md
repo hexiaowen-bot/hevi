@@ -1,7 +1,7 @@
 # Task Progress — hevi
 
 ## Current State
-Progress: 13/30 · Last: Features #8, #16 - Firmware & REST API (2025-03-17) · Next: Features #14, #15, #17-30
+Progress: 15/30 · Last: Features #20-21 - Cluster Core (2025-03-17) · Next: Features #17-19, #22-30
 
 ---
 
