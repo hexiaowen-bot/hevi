@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/hevi-core",
+    "crates/hevi-storage",
 ]
 resolver = "2"
 

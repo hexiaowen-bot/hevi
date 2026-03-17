@@ -1,0 +1,42 @@
+# HEVI Configuration
+# Generated for development environment
+
+[server]
+bind = "0.0.0.0:8080"
+workers = 4
+timeout = 30
+
+[storage]
+database_url = "sqlite://data/hevi.db"
+max_connections = 10
+connection_timeout = 5
+
+[cluster]
+enabled = false
+node_id = "node1"
+heartbeat_interval = 100
+election_timeout = 300
+
+[logging]
+level = "info"
+format = "json"
+
+[device]
+discovery_timeout = 30
+connection_pool_size = 100
+connection_idle_timeout = 300
+health_check_interval = 30
+
+[task]
+max_agents = 100
+default_timeout = 600
+max_retries = 3
+retry_backoff = 2
+
+[web]
+enabled = true
+ws_keepalive = 30
+
+[security]
+jwt_expiration = 24
+https_enabled = false
