@@ -23,10 +23,27 @@ import json
 import sys
 
 
-REQUIRED_FIELDS = {"id", "category", "title", "description", "priority", "status", "verification_steps"}
+REQUIRED_FIELDS = {
+    "id",
+    "category",
+    "title",
+    "description",
+    "priority",
+    "status",
+    "verification_steps",
+}
 VALID_STATUSES = {"failing", "passing"}
 VALID_PRIORITIES = {"high", "medium", "low"}
-VALID_LANGUAGES = {"python", "java", "javascript", "typescript", "c", "cpp", "c++"}
+VALID_LANGUAGES = {
+    "python",
+    "java",
+    "javascript",
+    "typescript",
+    "c",
+    "cpp",
+    "c++",
+    "rust",
+}
 QUALITY_GATE_KEYS = {"line_coverage_min", "branch_coverage_min", "mutation_score_min"}
 VALID_CONFIG_TYPES = {"env", "file"}
 DEVTOOLS_STEP_PREFIX = "[devtools]"
@@ -107,7 +124,9 @@ def validate(path: str) -> tuple[list[str], list[str]]:
         else:
             for ci, item in enumerate(constraints):
                 if not isinstance(item, str):
-                    errors.append(f"constraints[{ci}]: must be a string, got {type(item).__name__}")
+                    errors.append(
+                        f"constraints[{ci}]: must be a string, got {type(item).__name__}"
+                    )
 
     # Validate assumptions if present
     assumptions = data.get("assumptions")
@@ -117,17 +136,23 @@ def validate(path: str) -> tuple[list[str], list[str]]:
         else:
             for ai, item in enumerate(assumptions):
                 if not isinstance(item, str):
-                    errors.append(f"assumptions[{ai}]: must be a string, got {type(item).__name__}")
+                    errors.append(
+                        f"assumptions[{ai}]: must be a string, got {type(item).__name__}"
+                    )
 
     # Validate st_case_template_path if present (root-level)
     st_case_template = data.get("st_case_template_path")
     if st_case_template is not None and not isinstance(st_case_template, str):
-        errors.append(f"st_case_template_path must be a string, got {type(st_case_template).__name__}")
+        errors.append(
+            f"st_case_template_path must be a string, got {type(st_case_template).__name__}"
+        )
 
     # Validate st_case_example_path if present (root-level)
     st_case_example = data.get("st_case_example_path")
     if st_case_example is not None and not isinstance(st_case_example, str):
-        errors.append(f"st_case_example_path must be a string, got {type(st_case_example).__name__}")
+        errors.append(
+            f"st_case_example_path must be a string, got {type(st_case_example).__name__}"
+        )
 
     # Validate required_configs if present
     required_configs = data.get("required_configs")
@@ -176,7 +201,9 @@ def validate(path: str) -> tuple[list[str], list[str]]:
                     if not isinstance(req_by, list):
                         errors.append(f"{cprefix}: required_by must be an array")
                     elif not all(isinstance(x, int) for x in req_by):
-                        errors.append(f"{cprefix}: required_by must contain only integer feature IDs")
+                        errors.append(
+                            f"{cprefix}: required_by must contain only integer feature IDs"
+                        )
 
     features = data["features"]
     if not isinstance(features, list):
@@ -206,76 +233,104 @@ def validate(path: str) -> tuple[list[str], list[str]]:
         # Check status
         status = feat.get("status")
         if status and status not in VALID_STATUSES:
-            errors.append(f"{prefix} (id={fid}): invalid status '{status}', must be one of {VALID_STATUSES}")
+            errors.append(
+                f"{prefix} (id={fid}): invalid status '{status}', must be one of {VALID_STATUSES}"
+            )
 
         # Check priority
         priority = feat.get("priority")
         if priority and priority not in VALID_PRIORITIES:
-            errors.append(f"{prefix} (id={fid}): invalid priority '{priority}', must be one of {VALID_PRIORITIES}")
+            errors.append(
+                f"{prefix} (id={fid}): invalid priority '{priority}', must be one of {VALID_PRIORITIES}"
+            )
 
         # Check verification_steps
         steps = feat.get("verification_steps")
         if steps is not None:
             if not isinstance(steps, list) or len(steps) == 0:
-                errors.append(f"{prefix} (id={fid}): verification_steps must be a non-empty array")
+                errors.append(
+                    f"{prefix} (id={fid}): verification_steps must be a non-empty array"
+                )
 
         # Check ui field type
         ui = feat.get("ui")
         if ui is not None and not isinstance(ui, bool):
-            errors.append(f"{prefix} (id={fid}): 'ui' must be a boolean, got {type(ui).__name__}")
+            errors.append(
+                f"{prefix} (id={fid}): 'ui' must be a boolean, got {type(ui).__name__}"
+            )
 
         # Check ui_entry field type
         ui_entry = feat.get("ui_entry")
         if ui_entry is not None and not isinstance(ui_entry, str):
-            errors.append(f"{prefix} (id={fid}): 'ui_entry' must be a string, got {type(ui_entry).__name__}")
+            errors.append(
+                f"{prefix} (id={fid}): 'ui_entry' must be a string, got {type(ui_entry).__name__}"
+            )
 
         # Check wave field type
         wave = feat.get("wave")
         if wave is not None:
             if not isinstance(wave, int) or wave < 0:
-                errors.append(f"{prefix} (id={fid}): 'wave' must be a non-negative integer, got {wave!r}")
+                errors.append(
+                    f"{prefix} (id={fid}): 'wave' must be a non-negative integer, got {wave!r}"
+                )
             elif wave_ids and wave not in wave_ids:
-                errors.append(f"{prefix} (id={fid}): wave={wave} not found in root 'waves' array")
+                errors.append(
+                    f"{prefix} (id={fid}): wave={wave} not found in root 'waves' array"
+                )
 
         # Check deprecated field
         deprecated = feat.get("deprecated")
         if deprecated is not None and not isinstance(deprecated, bool):
-            errors.append(f"{prefix} (id={fid}): 'deprecated' must be a boolean, got {type(deprecated).__name__}")
+            errors.append(
+                f"{prefix} (id={fid}): 'deprecated' must be a boolean, got {type(deprecated).__name__}"
+            )
 
         # Check deprecated_reason required when deprecated=true
         if deprecated is True:
             reason = feat.get("deprecated_reason")
             if not reason or not isinstance(reason, str) or len(reason.strip()) == 0:
-                errors.append(f"{prefix} (id={fid}): 'deprecated_reason' is required when deprecated=true")
+                errors.append(
+                    f"{prefix} (id={fid}): 'deprecated_reason' is required when deprecated=true"
+                )
 
         # Check deprecated_reason type when present
         dep_reason = feat.get("deprecated_reason")
         if dep_reason is not None and not isinstance(dep_reason, str):
-            errors.append(f"{prefix} (id={fid}): 'deprecated_reason' must be a string, got {type(dep_reason).__name__}")
+            errors.append(
+                f"{prefix} (id={fid}): 'deprecated_reason' must be a string, got {type(dep_reason).__name__}"
+            )
 
         # Check supersedes field
         supersedes = feat.get("supersedes")
         if supersedes is not None and not isinstance(supersedes, int):
-            errors.append(f"{prefix} (id={fid}): 'supersedes' must be an integer, got {type(supersedes).__name__}")
+            errors.append(
+                f"{prefix} (id={fid}): 'supersedes' must be an integer, got {type(supersedes).__name__}"
+            )
 
         # Check st_case_path field type (optional)
         st_case_path = feat.get("st_case_path")
         if st_case_path is not None and not isinstance(st_case_path, str):
-            errors.append(f"{prefix} (id={fid}): 'st_case_path' must be a string, got {type(st_case_path).__name__}")
+            errors.append(
+                f"{prefix} (id={fid}): 'st_case_path' must be a string, got {type(st_case_path).__name__}"
+            )
 
         # Check st_case_count field type (optional)
         st_case_count = feat.get("st_case_count")
         if st_case_count is not None:
             if not isinstance(st_case_count, int) or st_case_count < 0:
-                errors.append(f"{prefix} (id={fid}): 'st_case_count' must be a non-negative integer, got {st_case_count!r}")
+                errors.append(
+                    f"{prefix} (id={fid}): 'st_case_count' must be a non-negative integer, got {st_case_count!r}"
+                )
 
         # Check ui features have at least one [devtools] verification step
         if ui is True:
             steps = feat.get("verification_steps")
             if isinstance(steps, list) and len(steps) > 0:
                 devtools_steps = [
-                    s for s in steps
-                    if isinstance(s, str) and s.strip().lower().startswith(DEVTOOLS_STEP_PREFIX)
+                    s
+                    for s in steps
+                    if isinstance(s, str)
+                    and s.strip().lower().startswith(DEVTOOLS_STEP_PREFIX)
                 ]
                 if not devtools_steps:
                     errors.append(
@@ -288,14 +343,16 @@ def validate(path: str) -> tuple[list[str], list[str]]:
                         if "EXPECT:" not in step:
                             warnings.append(
                                 f"{prefix} (id={fid}): [devtools] step missing EXPECT clause: "
-                                f"'{step[:60]}...'" if len(step) > 60 else
-                                f"{prefix} (id={fid}): [devtools] step missing EXPECT clause: '{step}'"
+                                f"'{step[:60]}...'"
+                                if len(step) > 60
+                                else f"{prefix} (id={fid}): [devtools] step missing EXPECT clause: '{step}'"
                             )
                         if "REJECT:" not in step:
                             warnings.append(
                                 f"{prefix} (id={fid}): [devtools] step missing REJECT clause: "
-                                f"'{step[:60]}...'" if len(step) > 60 else
-                                f"{prefix} (id={fid}): [devtools] step missing REJECT clause: '{step}'"
+                                f"'{step[:60]}...'"
+                                if len(step) > 60
+                                else f"{prefix} (id={fid}): [devtools] step missing REJECT clause: '{step}'"
                             )
 
         # Check dependencies
@@ -324,7 +381,11 @@ def validate(path: str) -> tuple[list[str], list[str]]:
         if feat.get("ui") is True and not feat.get("deprecated", False):
             for dep in feat.get("dependencies", []):
                 dep_feat = id_to_feature.get(dep)
-                if dep_feat and dep_feat.get("status") == "failing" and not dep_feat.get("deprecated", False):
+                if (
+                    dep_feat
+                    and dep_feat.get("status") == "failing"
+                    and not dep_feat.get("deprecated", False)
+                ):
                     warnings.append(
                         f"Feature id={fid}: UI feature depends on feature id={dep} "
                         f"which is still 'failing' — E2E testing may be incomplete"
@@ -333,7 +394,16 @@ def validate(path: str) -> tuple[list[str], list[str]]:
         # Warn if verification_steps look like simple assertions
         vsteps = feat.get("verification_steps", [])
         if isinstance(vsteps, list) and not feat.get("deprecated", False):
-            chaining_words = ["→", "then", "and ", "verify", "given", "when", "expect:", "reject:"]
+            chaining_words = [
+                "→",
+                "then",
+                "and ",
+                "verify",
+                "given",
+                "when",
+                "expect:",
+                "reject:",
+            ]
             for vi, vstep in enumerate(vsteps):
                 if isinstance(vstep, str) and len(vstep) < 40:
                     has_chaining = any(w in vstep.lower() for w in chaining_words)
@@ -380,11 +450,19 @@ def main():
         with open(sys.argv[1], "r", encoding="utf-8") as f:
             data = json.load(f)
         features = data["features"]
-        deprecated_count = sum(1 for f in features if isinstance(f, dict) and f.get("deprecated", False))
-        active_features = [f for f in features if isinstance(f, dict) and not f.get("deprecated", False)]
+        deprecated_count = sum(
+            1 for f in features if isinstance(f, dict) and f.get("deprecated", False)
+        )
+        active_features = [
+            f
+            for f in features
+            if isinstance(f, dict) and not f.get("deprecated", False)
+        ]
         passing = sum(1 for f in active_features if f.get("status") == "passing")
         failing = sum(1 for f in active_features if f.get("status") == "failing")
-        summary = f"VALID — {len(features)} features ({passing} passing, {failing} failing"
+        summary = (
+            f"VALID — {len(features)} features ({passing} passing, {failing} failing"
+        )
         if deprecated_count > 0:
             summary += f", {deprecated_count} deprecated"
         summary += ")"
