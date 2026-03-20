@@ -127,6 +127,8 @@
       "description": "Implement SSH and HTTP connection handling with authentication and pooling",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-5-device-connection-management.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given valid SSH credentials, when connecting to device, then connection should be established with >99% success rate",
         "Given multiple connection requests, when using connection pool, then connections should be reused up to pool limit",
@@ -142,6 +144,8 @@
       "description": "Track device online/offline status with health checks and state transitions",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-6-device-state-management.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given a connected device, when health check succeeds, then status should remain Online with updated last_seen",
         "Given a device, when 3 consecutive health checks fail, then status should transition to Offline",
@@ -157,6 +161,8 @@
       "description": "Execute shell commands on devices and return output with timeout handling",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-7-remote-command-execution.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given an Online device, when executing 'uptime' command, then output should be returned within 10 seconds",
         "Given a long-running command, when timeout expires, then execution should be cancelled and partial output returned",
@@ -172,6 +178,8 @@
       "description": "Download, verify, and install firmware updates with rollback support",
       "priority": "medium",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-8-firmware-upgrade.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given a firmware file URL, when downloading, then file should be verified with SHA256 checksum",
         "Given a valid firmware, when upgrading device, then progress should be reported at 10% intervals",
@@ -205,6 +213,8 @@
       "description": "Define task structures with operations, dependencies, and validation rules",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-10-task-definition-and-validation.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given a task definition with target devices and operations, when validating, then all device IDs should exist and be online",
         "Given a task with circular dependencies, when validating, then validation should fail with clear error message",
@@ -220,6 +230,8 @@
       "description": "Implement task queue, priority scheduling, and dependency resolution",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-11-task-scheduler-engine.md",
+      "st_case_count": 6,
       "verification_steps": [
         "Given 3 tasks with priorities High/Medium/Low, when queuing, then High priority task should be scheduled first",
         "Given Task B depending on Task A, when Task A completes, then Task B should automatically start",
@@ -235,6 +247,8 @@
       "description": "Manage agent lifecycle and execute subtasks with concurrency control",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-12-agent-pool-and-execution.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given agent pool size of 100, when submitting 150 subtasks, then only 100 should execute concurrently with remaining queued",
         "Given a subtask, when agent executes it on device, then result should be captured with success/failure status",
@@ -250,6 +264,8 @@
       "description": "Track and report task execution progress with real-time updates",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-13-task-progress-tracking.md",
+      "st_case_count": 6,
       "verification_steps": [
         "Given a task with 10 subtasks, when 3 complete, then progress should be 30% with completed subtask list",
         "Given a running task, when subscribing to progress events, then updates should be received within 1 second of state change",
@@ -301,6 +317,8 @@
       "description": "Axum-based REST API with routing, middleware, and error handling",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-16-rest-api-foundation.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given server running, when GET /health, then should return 200 with {status: 'healthy'}",
         "Given invalid JSON in request body, when POST /api/v1/tasks, then should return 400 with detailed error message",
@@ -316,6 +334,8 @@
       "description": "REST endpoints for device CRUD, discovery, and operations",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-17-device-rest-api.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given authenticated request, when GET /api/v1/devices, then should return paginated device list with status and metadata",
         "Given valid device ID, when GET /api/v1/devices/{id}, then should return device details including connection info",
@@ -331,6 +351,8 @@
       "description": "REST endpoints for task management and progress streaming",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-18-task-rest-api.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given valid task definition, when POST /api/v1/tasks, then should create task and return 201 with task ID",
         "Given running task, when GET /api/v1/tasks/{id}/progress with Accept: text/event-stream, then should receive SSE events",
@@ -346,6 +368,8 @@
       "description": "WebSocket endpoints for live updates and bidirectional communication",
       "priority": "high",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-19-websocket-realtime-api.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given WebSocket connection to /ws, when subscribing to device events, then should receive DeviceStatusChanged events in real-time",
         "Given 1000 concurrent WebSocket connections, when broadcasting event, then all clients should receive within 100ms",
@@ -361,6 +385,8 @@
       "description": "Implement Raft node with log replication and leader election",
       "priority": "medium",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-20-raft-consensus-core.md",
+      "st_case_count": 6,
       "verification_steps": [
         "Given 3-node cluster, when Leader node fails, then new Leader should be elected within 5 seconds",
         "Given Leader node, when writing log entry, then entry should be replicated to majority of nodes before acknowledgment",
@@ -376,6 +402,8 @@
       "description": "Handle node join, leave, and failure detection",
       "priority": "medium",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-21-cluster-membership-management.md",
+      "st_case_count": 6,
       "verification_steps": [
         "Given running cluster, when new node joins with valid token, then node should be added to membership and receive current state",
         "Given cluster member, when node gracefully leaves, then data should be migrated and node removed from membership",
@@ -391,6 +419,8 @@
       "description": "gRPC service for inter-node communication",
       "priority": "medium",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-22-grpc-cluster-api.md",
+      "st_case_count": 6,
       "verification_steps": [
         "Given gRPC client, when calling RequestVote, then should return VoteResponse with term and vote granted status",
         "Given Leader node, when streaming AppendEntries to Follower, then Follower should append entries and return success",
@@ -460,6 +490,8 @@
       "description": "JWT-based authentication with login/logout and token refresh",
       "priority": "medium",
       "status": "passing",
+      "st_case_path": "docs/test-cases/feature-26-authentication-system.md",
+      "st_case_count": 7,
       "verification_steps": [
         "Given valid credentials, when POST /api/v1/auth/login, then should return JWT token with 24h expiration",
         "Given expired token, when accessing protected endpoint, then should return 401 with token expired message",
